@@ -1,6 +1,6 @@
 # DotUhr – Retro-Punktmatrix-Uhr mit ESP32-C3 Super Mini + MAX7219
 
-![DotUhr](bilder/ansicht_vorne.png)
+![DotUhr](bilder/gehaeuse_vorne.png)
 
 **Download:** [Releases](../../releases/latest) (Firmware + STL) · Ordner [`firmware/bin/`](firmware/bin/) · [`gehaeuse/stl/`](gehaeuse/stl/)
 
@@ -11,9 +11,35 @@ DotUhr/
 ├─ firmware/DotUhr/        Arduino-Sketch (DotUhr.ino, DotUhr_main.cpp, webui.h)
 ├─ firmware/bin/           fertige Firmware (Komplett-Image + OTA-Update)
 ├─ gehaeuse/               OpenSCAD-Quelle (parametrisch) + STL-Dateien
-├─ bilder/                 Verkabelung, Renderings, Anzeige-Vorschau
+├─ bilder/                 Renderings, Anzeige-Vorschauen, Screenshots, Verkabelung
 └─ verkabelung.svg
 ```
+
+## Bilder
+
+### Gehäuse
+| Vorne | Hinten (USB-C mittig, Buzzer, Lüftung) |
+|---|---|
+| ![Gehäuse vorne](bilder/gehaeuse_vorne.png) | ![Gehäuse hinten](bilder/gehaeuse_hinten.png) |
+| **Explosionsansicht** – Gehäuse, Streuscheibe, Display, TTP223, Deckel mit ESP32-C3 und Buzzer | **Innen** – Displaytasche mit Kabelschlitzen, Schraubdome |
+| ![Explosionsansicht](bilder/gehaeuse_explosion.png) | ![Gehäuse innen](bilder/gehaeuse_innen.png) |
+| **Deckel innen** – 2 Display-Stützen, ESP32-C3-Rasthalter, Buzzer-Ring | **Druckplatte** – ohne Stützmaterial |
+| ![Deckel innen](bilder/deckel_innen.png) | ![Druckplatte](bilder/druckplatte.png) |
+
+### Anzeige
+| Uhr, Datum, Wecker | Wetter |
+|---|---|
+| ![Uhr-Anzeigen](bilder/anzeige_uhr.png) | ![Wetter-Anzeigen](bilder/anzeige_wetter.png) |
+
+![Laufschrift](bilder/anzeige_text.png)
+
+### Web-Oberfläche
+![Web-Oberfläche: alle Reiter](bilder/weboberflaeche_reiter.png)
+*Start · Anzeige · Wecker · Wetter · System (Handy-Ansicht, Ausschnitt)*
+
+### Verkabelung
+![Verkabelung](bilder/verkabelung.png)
+
 
 ---
 
@@ -93,7 +119,7 @@ Die Daten kommen von Open-Meteo. Das ist kostenlos und braucht keinen API-Schlü
 
 ## 4. Web-Oberfläche
 
-<img src="bilder/weboberflaeche.png" width="300" align="right">
+![Web-Oberfläche am PC](bilder/weboberflaeche_desktop.png)
 
 Die Oberfläche ist in Reiter aufgeteilt: **Start** (Status, Sofort-Nachricht) · **Anzeige** (Ablauf, Uhr & Datum, Helligkeit) · **Wecker** · **Wetter** · **System** (Uhrzeit stellen, Zeitzone, Touch, WLAN, Update).
 
