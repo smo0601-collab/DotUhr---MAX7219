@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Arduino CLI, Core und Bibliotheken
         run: |
+          mkdir -p $HOME/.local/bin
           curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=$HOME/.local/bin sh
           export PATH=$HOME/.local/bin:$PATH
           pip install pyserial
