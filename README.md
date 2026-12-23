@@ -4,13 +4,14 @@
 
 **Download:** [Releases](../../releases/latest) (Firmware + STL) · Ordner [`firmware/bin/`](firmware/bin/) · [`gehaeuse/stl/`](gehaeuse/stl/)
 
-Uhr · Wecker · Datum · Wetter · Laufschrift · Touch-Taste · Web-Oberfläche · 3D-Druck-Gehäuse (USB-C hinten mittig)
+Uhr · Wecker · Timer · Datum · Termine · Wetter · Laufschrift · Touch-Taste · Web-Oberfläche · 3D-Druck-Gehäuse (USB-C hinten mittig)
 
 ```
 DotUhr/
 ├─ firmware/DotUhr/        Arduino-Sketch (DotUhr.ino, DotUhr_main.cpp, webui.h)
 ├─ firmware/bin/           fertige Firmware (Komplett-Image + OTA-Update)
 ├─ gehaeuse/               OpenSCAD-Quelle (parametrisch) + STL-Dateien
+├─ test/                   Firmware-Tests und Simulator für den PC
 ├─ bilder/                 Renderings, Anzeige-Vorschauen, Screenshots, Verkabelung
 └─ verkabelung.svg
 ```
@@ -65,6 +66,24 @@ DotUhr/
 | − | GND |
 | VCC (nur 3-Pin-Modul) | 3V3 |
 
+**Optional** – die Uhr läuft auch ohne diese Teile:
+
+| Uhrenbaustein DS3231 | ESP32-C3 |
+|---|---|
+| VCC | **3V3** |
+| GND | GND |
+| SDA | **GPIO 5** |
+| SCL | **GPIO 20** (auf manchen Boards „RX“) |
+
+| Lichtsensor (LDR, z. B. GL5528) | |
+|---|---|
+| Bein 1 | **3V3** |
+| Bein 2 | **GPIO 0** und zusätzlich über **10 kΩ** an GND |
+
+* **DS3231:** Hält Uhrzeit und Datum bei Stromausfall, auch ohne Internet. Damit klingelt der Wecker auch, wenn nach einem Stromausfall der Router noch nicht wieder läuft. Das Modul wird beim Start automatisch erkannt.
+* **DS3231-Module mit Ladeschaltung (ZS-042):** Mit 3V3 betreiben, nicht mit 5V. Sonst liegen 5 V an den Datenleitungen des ESP32, und eine nicht aufladbare CR2032 würde geladen.
+* **LDR:** Regelt die Helligkeit nach dem Umgebungslicht. Ein passendes Loch oben links im Gehäuse schaltest du in der OpenSCAD-Datei mit `ldr = true` ein.
+
 * **Buzzer-Typ:** Ein *passiver* Buzzer bzw. Piezo spielt Töne und Melodien und wird direkt angeschlossen. Ein *aktiver* Buzzer piept von selbst, sobald Spannung anliegt, und kann nur an/aus. Den Typ wählst du in der Web-Oberfläche. Magnet-Buzzer oder 5-V-Buzzer nicht direkt am Pin betreiben, sondern über einen Transistor (z. B. BC547 mit 1 kΩ an der Basis).
 * **TTP223 (Platine 14 × 14 mm, mit Winkel-Stiftleiste 19 mm lang):** Das Modul erkennt Berührungen durch bis zu ca. 5 mm Kunststoff, die 2 mm Restwand der Gehäuse-Mulde sind also unkritisch. Die **glatte Rückseite** (ohne Bauteile) kommt nach oben an die Wand; Chip und Stiftleiste zeigen nach unten, die Stifte nach innen.
 * **Modus:** Das Modul kann „Punkt“ (Ausgang an, solange man berührt) oder „selbsthemmend“ (jede Berührung schaltet um). Ab Werk ist es auf **Punkt** eingestellt (Lötbrücken offen), und das ist ideal. Falls es auf selbsthemmend umgelötet ist: in der Web-Oberfläche *Selbsthalte-Modus* aktivieren. Dann gilt **2× schnell tippen** statt halten.
@@ -93,17 +112,17 @@ DotUhr/
 3. Die Datei `firmware/bin/DotUhr_komplett_0x0.bin` an Adresse **0x0** flashen und danach RST drücken.
 
 ### Variante B – Arduino IDE
-1. Boardverwalter: **esp32 von Espressif** installieren (getestet ist Core 2.0.x; 3.x sollte auch gehen).
+1. Boardverwalter: **esp32 von Espressif** installieren (übersetzt und geprüft mit 2.0.17, 3.3.13 und 4.0.0).
 2. Bibliotheken: **MD_Parola**, **MD_MAX72XX** (majicDesigns) und **ArduinoJson** (Version 7).
 3. Unter *Werkzeuge* einstellen:
    * Board: **ESP32C3 Dev Module**
    * USB CDC On Boot: **Enabled**
    * Flash Size: **4MB**
-   * Partition Scheme: **Minimal SPIFFS (1.9MB APP with OTA)** (Default 4MB geht auch)
+   * Partition Scheme: **Minimal SPIFFS (1.9MB APP with OTA)** (nötig: das Standard-Schema ist mit Core 3.x und 4.x zu klein)
    * Flash Mode: **DIO**, falls das Board nach dem Hochladen nicht startet
 4. `firmware/DotUhr/DotUhr.ino` öffnen und hochladen. Der eigentliche Code steht in `DotUhr_main.cpp` im selben Ordner.
 
-**Spätere Updates** gehen ohne Kabel über die Web-Oberfläche (*System → Firmware-Update*). Dafür nimmst du `DotUhr_update_OTA.bin` oder in der IDE *Sketch → Kompilierte Binärdatei exportieren*.
+**Spätere Updates** gehen ohne Kabel über die Web-Oberfläche (*System → Firmware-Update*). Dafür nimmst du `DotUhr_update_OTA.bin` (eine falsche Datei lehnt die Uhr ab) oder in der IDE *Sketch → Kompilierte Binärdatei exportieren*.
 
 ---
 
@@ -121,25 +140,28 @@ Die Daten kommen von Open-Meteo. Das ist kostenlos und braucht keinen API-Schlü
 
 ![Web-Oberfläche am PC](bilder/weboberflaeche_desktop.png)
 
-Die Oberfläche ist in Reiter aufgeteilt: **Start** (Status, Sofort-Nachricht) · **Anzeige** (Ablauf, Uhr & Datum, Helligkeit) · **Wecker** · **Wetter** · **System** (Uhrzeit stellen, Zeitzone, Touch, WLAN, Update).
+Die Oberfläche ist in Reiter aufgeteilt: **Start** (Status, Sofort-Nachricht, Timer) · **Anzeige** (Ablauf, Termine, Uhr & Datum, Helligkeit, Lichtsensor) · **Wecker** · **Wetter** · **System** (Uhrzeit stellen, Zeitzone, Touch, Zugang, WLAN, Update, Sicherung).
 
 * **Live-Vorschau** der Matrix oben auf der Seite
 * **Status:** Zeit, Datum, Wetter, IP, WLAN-Signal, Laufzeit
 * **Sofort-Nachricht** mit einstellbarer Anzahl an Wiederholungen
 * **Ablauf:** Uhr, Datum, Wettersymbol, Wetter-Laufschrift und eigene Laufschrift einzeln an/aus, jeweils mit eigener Anzeigedauer und Scroll-Tempo
+* **Timer:** bis 99 min, zeigt die Restzeit mit schrumpfendem Balken. Tippen beendet das Klingeln, Halten bricht ihn ab.
+* **Termine & Geburtstage:** eine Zeile je Termin (`24.12. Frohe Weihnachten!` oder `03.05.1990 Anna`), jedes Jahr am richtigen Tag in der Anzeige, mit Jahreszahl samt Alter
 * **Uhr-Stile:** `HH:MM`, `HH:MM` mit Sekundenbalken, `HH:MM:SS` klein; 12/24 h; blinkender Doppelpunkt
 * **Ziffern-Stile:** Klassik oder Rund (LCD)
-* **Wecker:** 3 Weckzeiten mit Wochentagen (ohne Wochentag = einmalig), 3 Töne (Piepen, Melodie, Klingel), Schlummerzeit, maximale Klingeldauer, Test-Knopf. Beim Klingeln blinkt die Uhr invertiert, auch wenn die Anzeige nachts aus ist. Ein aktiver Wecker zeigt einen Punkt oben rechts; beim Schlummern blinkt er.
+* **Wecker:** 3 Weckzeiten mit Wochentagen (ohne Wochentag = einmalig), 3 Töne (Piepen, Melodie, Klingel), Schlummerzeit, maximale Klingeldauer, Test-Knopf. *Sanft wecken* beginnt mit langen Pausen zwischen den Tönen. Auf Wunsch gibt es ein Stundensignal. Beim Klingeln blinkt die Uhr invertiert, auch wenn die Anzeige nachts aus ist. Ein aktiver Wecker zeigt einen Punkt oben rechts; beim Schlummern blinkt er.
 * **Touch-Taste (TTP223):**
   | Aktion | normal | Wecker klingelt |
   |---|---|---|
   | kurz tippen | nächste Anzeige (nachts: Anzeige 15 s an) | Schlummern |
-  | 1,5 s halten | Anzeige an/aus | Wecker aus |
-* **Datum:** `12.11.`, `Do 12.11.` oder `Donnerstag, 12. November 2026`
-* **Helligkeit + Nachtmodus:** Die Regler wirken sofort und werden automatisch gespeichert. Nachts kann die Uhr dimmen oder ganz ausgehen.
-* **Uhrzeit & Datum ohne Internet:** Unter *System* kannst du die Zeit mit einem Knopf vom Handy/PC übernehmen oder Datum und Uhrzeit von Hand eintragen. Ist die Uhr noch nicht gestellt, übernimmt sie die Zeit automatisch, sobald du die Seite öffnest (praktisch im Einrichtungs-WLAN ohne Internet). Ist Internet da, stellt sie sich selbst über NTP. Ohne Uhrenbaustein (RTC) geht die Zeit bei Stromausfall verloren.
-* **Zugang (Login):** Die Web-Oberfläche und alle API-Adressen sind geschützt. Standard ist Benutzer **admin** mit **leerem Passwort**. Unter *System → Zugang* änderst du Benutzer und Passwort oder schaltest die Anmeldung ab. Im Einrichtungs-WLAN beim ersten Start ist keine Anmeldung nötig. **Passwort vergessen:** die Touch-Taste **10 Sekunden** halten, dann gilt wieder admin ohne Passwort.
-* **System:** Zeitzone, Matrix-Typ, Anzahl der Module, Gerätename, OTA-Update, Neustart, Werkseinstellungen
+  | 1,5 s halten | Anzeige an/aus, Timer abbrechen | Wecker aus |
+* **Datum:** `24.12.`, `Do 24.12` oder `Donnerstag, 24. Dezember 2026`
+* **Wetter:** Symbol und Temperatur, dazu als Laufschrift gefühlte Temperatur, Niederschlag, Wind und die Vorhersage für morgen. Daten, die älter als 2 Stunden sind, werden nicht mehr gezeigt.
+* **Helligkeit + Nachtmodus:** Die Regler wirken sofort und werden automatisch gespeichert. Nachts kann die Uhr dimmen oder ganz ausgehen, nach festen Zeiten oder nach Sonnenauf- und -untergang. Mit Lichtsensor passt sich die Helligkeit tagsüber selbst an.
+* **Uhrzeit & Datum ohne Internet:** Unter *System* kannst du die Zeit mit einem Knopf vom Handy/PC übernehmen oder Datum und Uhrzeit von Hand eintragen. Ist die Uhr noch nicht gestellt, übernimmt sie die Zeit automatisch, sobald du die Seite öffnest (praktisch im Einrichtungs-WLAN ohne Internet). Ist Internet da, stellt sie sich selbst über NTP. Ohne Uhrenbaustein (DS3231) geht die Zeit bei Stromausfall verloren.
+* **Zugang (Login):** Die Web-Oberfläche und alle API-Adressen sind geschützt. Standard ist Benutzer **admin** mit **leerem Passwort**. Unter *System → Zugang* änderst du Benutzer und Passwort oder schaltest die Anmeldung ab. Bei der Ersteinrichtung ist keine Anmeldung nötig. Ist ein Passwort gesetzt, gilt es auch im Einrichtungs-WLAN, das bei einem Router-Ausfall aufgeht. **Passwort vergessen:** die Touch-Taste **10 Sekunden** halten und loslassen, dann gilt wieder admin ohne Passwort.
+* **System:** Zeitzone, Matrix-Typ, Anzahl der Module, Gerätename, OTA-Update, Neustart, Werkseinstellungen, Einstellungen als Datei sichern und wiederherstellen
 
 Umlaute, ß und ° werden korrekt dargestellt.
 
@@ -147,6 +169,8 @@ Umlaute, ß und ° werden korrekt dargestellt.
 ```
 # mit Passwort: http://admin:PASSWORT@dotuhr.local/api/message?text=…
 GET  /api/message?text=Waschmaschine%20fertig&repeat=3
+GET  /api/message?text=T%C3%BCr&wake=1&sound=1   (auch nachts anzeigen, mit Ton)
+GET  /api/timer?min=5                      (auch sec=90; 0 bricht ab)
 GET  /api/brightness?v=0..15&save=1
 GET  /api/alarm?action=test|snooze|stop
 GET  /api/time?epoch=1763036400            (Sekunden seit 1970, UTC)
@@ -154,6 +178,15 @@ GET  /api/time?local=2026-11-13T13:20:00   (Ortszeit)
 GET  /api/status        JSON mit Zeit, Wetter, WLAN …
 GET  /api/config        Einstellungen ohne Passwort
 POST /api/config        JSON mit den Feldern, die geändert werden sollen
+```
+
+Beispiel für **Home Assistant** (`configuration.yaml`):
+```yaml
+rest_command:
+  dotuhr:
+    url: "http://dotuhr.local/api/message?text={{ text | urlencode }}&wake=1&sound=1"
+    username: admin
+    password: "DEIN-PASSWORT"
 ```
 
 ---
@@ -197,6 +230,7 @@ Retro-Tipp: Gehäuse in Creme/Beige drucken, Deckel in Braun und als Streuscheib
 * `label`: eigener Schriftzug vorne
 * `touch`, `touch_x`, `touch_w`, `touch_l`, `touch_wall`: Touch-Mulde (Standard: 14 × 14 mm wie das TTP223-Punkt-Modul); `touch_pcb` = Platinenstärke für den Schienenschlitz
 * `buzzer`, `buz_d`: Buzzer-Halter (Standard 12 mm)
+* `ldr`, `ldr_d`, `ldr_x`: Loch für den Lichtsensor (Standard: aus)
 * `screw_core = 4.0`: für Gewindeeinsätze M3 statt selbstschneidender Schrauben
 
 Export: `openscad -D 'part="body"' -o body.stl dotuhr_gehaeuse.scad` (Teile: `body`, `cover`, `diffuser`, `print_all`)
@@ -212,7 +246,15 @@ Export: `openscad -D 'part="body"' -o body.stl dotuhr_gehaeuse.scad` (Teile: `bo
 | Wirre Pixel / flackert | Elko nachrüsten, Kabel kürzen, Diode in VCC (siehe 3,3-V-Logik) |
 | WLAN verbindet nicht / bricht ab | *Sendeleistung reduzieren* aktiv lassen (bekanntes Antennenproblem beim Super Mini), 2,4-GHz-Netz verwenden |
 | Uhr zeigt `--:--` | Kein Internet: Web-Oberfläche öffnen (stellt die Zeit automatisch) oder unter *System → Uhrzeit & Datum stellen* |
+| Wecker klingelt nicht | Reiter *Wecker*: Dort steht der nächste Wecker. Ohne gestellte Uhrzeit klingelt keiner (Abhilfe: DS3231) |
+| Update wird abgelehnt | `DotUhr_update_OTA.bin` verwenden, nicht `DotUhr_komplett_0x0.bin` |
 | Kein serieller Monitor | In der IDE *USB CDC On Boot: Enabled* einstellen |
 | Touch reagiert nicht | Statusanzeige „● berührt“ in der Web-Oberfläche prüfen; Sensor fest an die Wand drücken; ggf. *Signal invertieren* |
 | Buzzer leise/stumm | Buzzer-Typ (passiv/aktiv) in der Web-Oberfläche richtig wählen |
 | Alles zurücksetzen | Web-Oberfläche → *Werkseinstellungen* |
+
+---
+
+## 7. Testen ohne Hardware
+
+`test/run.sh` lässt die echte Firmware auf dem PC laufen (Linux, g++) und prüft unter anderem Wecker, Nachtmodus, Zeitumstellung, Update-Schutz und einen 3-Tage-Dauerlauf. `test/run.sh sim` startet eine simulierte Uhr mit Web-Oberfläche unter http://127.0.0.1:8080. GitHub führt die Tests bei jeder Änderung automatisch aus und übersetzt mit drei Core-Versionen.

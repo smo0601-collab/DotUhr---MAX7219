@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" font-family="Liberation Sans, Arial, sans-serif">
-  <rect width="900" height="600" fill="#fbf7ef"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" font-family="Liberation Sans, Arial, sans-serif">
+  <rect width="900" height="640" fill="#fbf7ef"/>
   <text x="450" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#3a2a18">DotUhr – Verkabelung</text>
 
   <!-- ESP32-C3 Super Mini -->
@@ -54,5 +54,7 @@
     <text x="40" y="522">Touch TTP223: 3V3→VCC · GND→GND · GPIO3→I/O</text>
     <text x="40" y="544">Buzzer: GPIO10→+ · GND→−   (Piezo/passiv direkt; Magnet-Buzzer oder 5-V-Buzzer über Transistor, z. B. BC547 + 1 kΩ)</text>
     <text x="40" y="566">3-Pin-Buzzer-Modul: VCC→3V3 · GND→GND · I/O (S)→GPIO10</text>
+    <text x="40" y="594" font-weight="bold">Optional – Uhrenbaustein DS3231: 3V3→VCC · GND→GND · GPIO5→SDA · GPIO20→SCL</text>
+    <text x="40" y="616" font-weight="bold">Optional – Lichtsensor: 3V3→LDR→GPIO0, dazu 10 kΩ von GPIO0 nach GND</text>
   </g>
 </svg>

@@ -1,0 +1,5 @@
+#include "../firmware/DotUhr/DotUhr_main.cpp"
+std::string wxJson(){ time_t n=time(nullptr); struct tm t; localtime_r(&n,&t); t.tm_sec=0; t.tm_hour=8;t.tm_min=13; time_t up=mktime(&t); t.tm_hour=15;t.tm_min=54; time_t dn=mktime(&t); char b[900];
+ snprintf(b,sizeof b,"{\"current\":{\"temperature_2m\":3.4,\"apparent_temperature\":0.8,\"relative_humidity_2m\":81,\"weather_code\":61,\"wind_speed_10m\":14.2,\"is_day\":1},\"daily\":{\"temperature_2m_max\":[5.1,-1.2],\"temperature_2m_min\":[-0.6,-4.4],\"weather_code\":[61,73],\"precipitation_probability_max\":[70,85],\"sunrise\":[%lld,0],\"sunset\":[%lld,0]}}",(long long)up,(long long)dn); return b;}
+void setTime(int Y,int M,int D,int h,int m,int s=0){ struct tm t={}; t.tm_year=Y-1900;t.tm_mon=M-1;t.tm_mday=D;t.tm_hour=h;t.tm_min=m;t.tm_sec=s;t.tm_isdst=-1; timeval tv={mktime(&t),0}; settimeofday(&tv,nullptr);}
+void show(const char*l=""){ printf("%s\n",l); for(int y=0;y<8;y++){for(int x=0;x<W;x++)putchar(mx->getPoint(y,W-1-x)?'#':'.');putchar('\n');} }

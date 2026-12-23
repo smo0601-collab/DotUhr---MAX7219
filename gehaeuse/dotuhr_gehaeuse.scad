@@ -64,6 +64,11 @@ buzzer    = true;         // Halter im Deckel + Schalllöcher
 buz_d     = 12.0;         // Buzzer-Durchmesser (Standard 12 mm)
 buz_z     = 16;           // Höhe über Mitte
 
+/* [Lichtsensor (optional)] */
+ldr       = false;        // Loch oben links für einen LDR (Gegenstück zur Touch-Mulde)
+ldr_d     = 5.2;          // Durchmesser (5-mm-LDR)
+ldr_x     = -55;
+
 /* [Schrauben] */
 boss_d   = 8;
 screw_core = 2.6;         // M3 selbstschneidend (oder 4.0 für Gewindeeinsätze)
@@ -124,6 +129,7 @@ module body() {
     }
     // Touch-Mulde oben (Restwand touch_wall)
     if (touch) translate([touch_x, Db/2, H/2 - (t - touch_wall)]) cylinder(d = 16, h = t + 1);
+    if (ldr) translate([ldr_x, Db/2, H/2 - t - 1]) cylinder(d = ldr_d, h = t + 2);
     // Schraublöcher in den Domen
     for (sx = [-1, 1], sz = [-1, 1])
       translate([sx * bx, Db - 14, sz * bz]) rotate([-90, 0, 0]) cylinder(d = screw_core, h = 15);

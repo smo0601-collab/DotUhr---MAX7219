@@ -1,5 +1,12 @@
 ## DotUhr – Retro-Punktmatrix-Uhr (ESP32-C3 Super Mini + MAX7219)
 
+### Neu in Version 2.0
+- **Timer**, **Termine & Geburtstage**, Wettervorhersage für morgen, sanftes Wecken, Stundensignal
+- Optional: **Uhrenbaustein DS3231** (Zeit bleibt bei Stromausfall) und **Lichtsensor** (automatische Helligkeit)
+- Nachtmodus minutengenau oder nach Sonnenauf- und -untergang
+- Einstellungen sichern und wiederherstellen
+- Behoben: Wetterabruf hält die Uhr nicht mehr an; Nacht-Aus fällt nach 25 Tagen nicht mehr aus; Passwort gilt auch bei Router-Ausfall; falsche Update-Dateien werden abgelehnt; veraltetes Wetter verschwindet
+
 ### Firmware
 | Datei | Verwendung |
 |---|---|
